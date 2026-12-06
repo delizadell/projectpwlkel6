@@ -1,0 +1,11 @@
+{
+  "$schema": "https://openapi.vercel.sh/vercel.json",
+  "buildCommand": "composer install --no-dev && npm install && npm run build",
+  "installCommand": "composer install --no-dev && npm install",
+  "outputDirectory": "public",
+  "devCommand": "php artisan serve",
+  "framework": null,
+  "env": {
+    "COMPOSER_MEMORY_LIMIT": "-1"
+  }
+}

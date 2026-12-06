@@ -9,6 +9,7 @@ use App\Models\MataKuliah;
 use App\Models\PengumpulanTugas;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\Storage;
 
 class ForumController extends Controller
 {
@@ -57,7 +58,7 @@ class ForumController extends Controller
             $file = $request->file('file_lampiran');
             $safeName = preg_replace('/[^a-zA-Z0-9_\.-]/', '_', $file->getClientOriginalName());
             $fileName = time().'_'.$safeName;
-            $file->move(public_path('uploads/modul'), $fileName);
+            Storage::disk('supabase')->storeAs('modul', $file, $fileName);
         }
 
         $post = ForumPostingan::create([
@@ -105,14 +106,14 @@ class ForumController extends Controller
         ]);
 
         if ($request->hasFile('file_lampiran')) {
-            if ($post->file_lampiran && file_exists(public_path('uploads/modul/'.$post->file_lampiran))) {
-                @unlink(public_path('uploads/modul/'.$post->file_lampiran));
+            if ($post->file_lampiran && Storage::disk('supabase')->exists('modul/'.$post->file_lampiran)) {
+                Storage::disk('supabase')->delete('modul/'.$post->file_lampiran);
             }
 
             $file = $request->file('file_lampiran');
             $safeName = preg_replace('/[^a-zA-Z0-9_\.-]/', '_', $file->getClientOriginalName());
             $fileName = time().'_'.$safeName;
-            $file->move(public_path('uploads/modul'), $fileName);
+            Storage::disk('supabase')->storeAs('modul', $file, $fileName);
             $post->file_lampiran = $fileName;
         }
 
@@ -153,13 +154,13 @@ class ForumController extends Controller
         $idMatkul = $post->id_matkul;
         $judulPost = $post->judul;
 
-        if ($post->file_lampiran && file_exists(public_path('uploads/modul/'.$post->file_lampiran))) {
-            @unlink(public_path('uploads/modul/'.$post->file_lampiran));
+        if ($post->file_lampiran && Storage::disk('supabase')->exists('modul/'.$post->file_lampiran)) {
+            Storage::disk('supabase')->delete('modul/'.$post->file_lampiran);
         }
 
         foreach ($post->pengumpulan as $sub) {
-            if ($sub->file_path && file_exists(public_path('uploads/tugas/'.$sub->file_path))) {
-                @unlink(public_path('uploads/tugas/'.$sub->file_path));
+            if ($sub->file_path && Storage::disk('supabase')->exists('tugas/'.$sub->file_path)) {
+                Storage::disk('supabase')->delete('tugas/'.$sub->file_path);
             }
         }
 
@@ -270,7 +271,7 @@ class ForumController extends Controller
         $file = $request->file('file_tugas');
         $safeName = preg_replace('/[^a-zA-Z0-9_\.-]/', '_', $file->getClientOriginalName());
         $uniqueName = 'TUGAS_'.$post->id_post.'_'.$user->username.'_'.time().'_'.$safeName;
-        $file->move(public_path('uploads/tugas'), $uniqueName);
+        Storage::disk('supabase')->storeAs('tugas', $file, $uniqueName);
 
         PengumpulanTugas::updateOrCreate(
             ['id_post' => $post->id_post, 'id_mahasiswa' => $user->id_user],
@@ -313,14 +314,14 @@ class ForumController extends Controller
 
         if ($request->hasFile('file_tugas')) {
             // Hapus file lama
-            if ($submission->file_path && file_exists(public_path('uploads/tugas/'.$submission->file_path))) {
-                @unlink(public_path('uploads/tugas/'.$submission->file_path));
+            if ($submission->file_path && Storage::disk('supabase')->exists('tugas/'.$submission->file_path)) {
+                Storage::disk('supabase')->delete('tugas/'.$submission->file_path);
             }
 
             $file = $request->file('file_tugas');
             $safeName = preg_replace('/[^a-zA-Z0-9_\.-]/', '_', $file->getClientOriginalName());
             $uniqueName = 'TUGAS_'.$submission->id_post.'_'.$user->username.'_'.time().'_'.$safeName;
-            $file->move(public_path('uploads/tugas'), $uniqueName);
+            Storage::disk('supabase')->storeAs('tugas', $file, $uniqueName);
             $submission->file_path = $uniqueName;
 
             // Perbarui status submit
@@ -360,8 +361,8 @@ class ForumController extends Controller
 
         $idMatkul = $submission->postingan->id_matkul;
 
-        if ($submission->file_path && file_exists(public_path('uploads/tugas/'.$submission->file_path))) {
-            @unlink(public_path('uploads/tugas/'.$submission->file_path));
+        if ($submission->file_path && Storage::disk('supabase')->exists('tugas/'.$submission->file_path)) {
+            Storage::disk('supabase')->delete('tugas/'.$submission->file_path);
         }
 
         $submission->delete();
